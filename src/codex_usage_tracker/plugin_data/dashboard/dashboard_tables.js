@@ -447,7 +447,6 @@
             tr.click();
           }
         });
-        tr.addEventListener('mouseenter', () => showThreadDetail(group));
         rowsEl.appendChild(tr);
         if (expanded) rowsEl.appendChild(renderThreadCalls(group));
       }

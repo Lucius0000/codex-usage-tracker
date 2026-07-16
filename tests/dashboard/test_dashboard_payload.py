@@ -578,6 +578,8 @@ def test_dashboard_and_csv_are_aggregate_only(tmp_path: Path) -> None:
     assert 'body[data-detail-panel="expanded"] .grid' in dashboard_css
     assert 'body[data-detail-panel="expanded"]:not([data-active-view="call"])' in dashboard_css
     assert "data-turn-prompt" in dashboard_tables_js
+    turns_renderer = dashboard_tables_js.split("function renderTurns(rows)", 1)[1].split("return {", 1)[0]
+    assert "mouseenter" not in turns_renderer
     assert "showTurnDetail" in dashboard_details_js
     assert "loadTurnPrompt" in dashboard_call_js
     assert "promptEntriesForSelectedTurn" in dashboard_call_js
