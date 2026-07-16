@@ -571,5 +571,9 @@
   "thread.spawned_threads": "{count} spawned threads",
   "thread.subagent": "{count} subagent",
   "thread.unknown": "Unknown thread",
-  "thread.unmatched_subagent": "unmatched subagent"
+  "thread.unmatched_subagent": "unmatched subagent",
+  "button.view_prompt": "View prompt",
+  "context.prompt_not_found": "No user prompt was found for this turn.",
+  "detail.turn_usage": "Turn usage",
+  "detail.user_prompt": "User prompt"
 }

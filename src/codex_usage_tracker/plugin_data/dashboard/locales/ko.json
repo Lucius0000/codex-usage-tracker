@@ -571,5 +571,9 @@
   "thread.turn_call_count": "{count} calls",
   "thread.turn_count": "{count} turns",
   "thread.turn_expand_label": "{action} {thread} {turn} calls.",
-  "thread.turn_number": "Turn {number}"
+  "thread.turn_number": "Turn {number}",
+  "button.view_prompt": "View prompt",
+  "context.prompt_not_found": "No user prompt was found for this turn.",
+  "detail.turn_usage": "Turn usage",
+  "detail.user_prompt": "User prompt"
 }

@@ -871,6 +871,62 @@
       return `<p class="context-note">${escapeHtml(note)}</p>${contextLimitActions(payload)}${body || `<p class="context-note">${escapeHtml(t('state.no_context_entries'))}</p>`}`;
     }
 
+    function promptEntriesForSelectedTurn(payload) {
+      const entries = Array.isArray(payload.entries) ? payload.entries : [];
+      const windowRange = contextEntryWindow(entries, payload);
+      const isUserPrompt = entry => ['message / user', 'user_message'].includes(String(entry?.label || ''));
+      const current = entries.filter((entry, index) => isUserPrompt(entry) && contextEntryBelongsToSelectedCall(index, windowRange));
+      if (current.length) return current;
+      const earlier = entries.filter((entry, index) => isUserPrompt(entry) && index <= windowRange.end);
+      return earlier.length ? [earlier[earlier.length - 1]] : [];
+    }
+
+    function renderTurnPrompt(payload) {
+      const prompts = promptEntriesForSelectedTurn(payload);
+      if (!prompts.length) return `<p class="context-note">${escapeHtml(t('context.prompt_not_found'))}</p>`;
+      return prompts.map(entry => `
+        <div class="turn-prompt-entry">
+          <pre>${escapeHtml(entry.text || '')}</pre>
+        </div>
+      `).join('');
+    }
+
+    async function loadTurnPrompt(row, target) {
+      if (!target || !row?.record_id) return;
+      const { apiToken, contextApiEnabled } = runtime();
+      if (!apiToken || !contextApiEnabled || window.location.protocol === 'file:') {
+        target.innerHTML = `<p class="context-note">${escapeHtml(t('context.disabled_hint'))}</p>`;
+        return;
+      }
+      const stored = contextPayloadState.get(row.record_id);
+      if (stored?.status === 'loaded') {
+        target.innerHTML = renderTurnPrompt(stored.payload);
+        return;
+      }
+      target.innerHTML = `<p class="context-note">${escapeHtml(t('context.loading'))}</p>`;
+      const params = new URLSearchParams({
+        record_id: row.record_id,
+        mode: 'quick',
+        max_chars: '0',
+        max_entries: String(defaultContextEntries),
+      });
+      try {
+        const response = await fetch(`/api/context?${params.toString()}`, {
+          headers: {
+            'Accept': 'application/json',
+            'X-Codex-Usage-Token': apiToken,
+          },
+          cache: 'no-store',
+        });
+        if (!response.ok) throw new Error(tf('context.api_http', { status: response.status }));
+        const payload = await response.json();
+        contextPayloadState.set(row.record_id, { status: 'loaded', payload });
+        target.innerHTML = renderTurnPrompt(payload);
+      } catch (error) {
+        target.innerHTML = `<p class="context-note">${escapeHtml(error.message || String(error))}</p>`;
+      }
+    }
+
     function contextEntryKey(entry, index) {
       const line = entry.line_number || '';
       const type = entry.type || '';
@@ -882,6 +938,7 @@
       bindContextButtons,
       contextControls,
       contextStateRecord,
+      loadTurnPrompt,
       renderCallInvestigator,
       renderContext,
     });

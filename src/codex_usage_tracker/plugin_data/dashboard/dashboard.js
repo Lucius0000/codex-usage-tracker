@@ -1130,6 +1130,7 @@
       short,
       showDetail,
       showThreadDetail,
+      showTurnDetail,
       sortedThreadCalls,
       tableCaptionEl,
       tableTitleEl,
@@ -1281,6 +1282,10 @@
     }
     function showThreadDetail(group) {
       dashboardDetails.showThreadDetail(group);
+    }
+    function showTurnDetail(group) {
+      setDetailPanelExpanded(true);
+      dashboardDetails.showTurnDetail(group);
     }
     function selectRow(row) {
       selectedRecordId = row.record_id || '';

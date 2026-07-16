@@ -251,10 +251,50 @@
       `;
     }
 
+    function turnPromptRow(group) {
+      const calls = Array.isArray(group.calls) ? group.calls.slice() : [];
+      calls.sort((a, b) => String(a.event_timestamp || '').localeCompare(String(b.event_timestamp || '')));
+      return calls.find(row => row.call_initiator === 'user' && row.record_id)
+        || calls.find(row => row.record_id)
+        || null;
+    }
+
+    function showTurnDetail(group) {
+      const row = turnPromptRow(group);
+      const investigator = getCallInvestigator();
+      detailEl.innerHTML = `
+        <div class="detail-stack">
+          <div class="detail-card primary">
+            <h3>${escapeHtml(t('detail.turn_usage'))}</h3>
+            ${fieldsList([
+              [t('table.thread'), group.label],
+              [t('detail.turn'), group.turnId || t('thread.legacy_call')],
+              [t('detail.calls'), number.format(group.callCount || 0)],
+              [t('metric.total_tokens'), number.format(group.totalTokens || 0)],
+              [t('metric.estimated_cost'), isPricingConfigured() ? moneyText(group.estimatedCost) : t('state.not_configured')],
+              [t('metric.codex_credits'), credits(group.usageCredits || 0)],
+            ])}
+          </div>
+          <div class="detail-card turn-prompt-card">
+            <h3>${escapeHtml(t('detail.user_prompt'))}</h3>
+            <div class="turn-prompt-result" data-turn-prompt-result>
+              <p class="context-note">${escapeHtml(row ? t('context.loading') : t('context.prompt_not_found'))}</p>
+            </div>
+          </div>
+          <div class="detail-card">
+            <p>${escapeHtml(t('context.local_redacted'))}</p>
+          </div>
+        </div>
+      `;
+      const target = detailEl.querySelector('[data-turn-prompt-result]');
+      if (row && target && investigator) investigator.loadTurnPrompt(row, target);
+    }
+
     return {
       pricingStatusText,
       showDetail,
       showThreadDetail,
+      showTurnDetail,
     };
   }
 

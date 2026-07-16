@@ -18,6 +18,10 @@
       min-width: 0;
       overflow: visible;
     }
+    body[data-detail-panel="expanded"]:not([data-active-view="call"]) .grid > section:not(.detail-section) {
+      overflow-x: auto;
+      overflow-y: clip;
+    }
     @media (max-width: 1500px) {
       body:not([data-active-view="call"]) .grid > section:not(.detail-section) {
         overflow-x: auto;

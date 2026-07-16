@@ -571,5 +571,9 @@
   "thread.spawned_threads": "{count} 个派生线程",
   "thread.subagent": "{count} 个子 Agent",
   "thread.unknown": "未知线程",
-  "thread.unmatched_subagent": "未匹配的子 Agent"
+  "thread.unmatched_subagent": "未匹配的子 Agent",
+  "button.view_prompt": "查看 Prompt",
+  "context.prompt_not_found": "未在该轮次中找到用户 Prompt。",
+  "detail.turn_usage": "轮次用量",
+  "detail.user_prompt": "用户 Prompt"
 }

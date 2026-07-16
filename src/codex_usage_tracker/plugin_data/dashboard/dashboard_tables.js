@@ -40,6 +40,7 @@
       short,
       showDetail,
       showThreadDetail,
+      showTurnDetail,
       sortedThreadCalls,
       tableCaptionEl,
       tableTitleEl,
@@ -298,14 +299,18 @@
       const tr = document.createElement('tr');
       tr.className = 'thread-child-row thread-turn-child-row';
       const turns = groupTurns(group.calls);
-      const turnRows = turns.map(turn => {
+      const turnRows = turns.map((turn, index) => {
         const turnLabel = turn.hasStableTurnId
           ? tf('thread.turn_number', { number: number.format(turn.turnNumber) })
           : t('thread.legacy_call');
         return `
           <tr class="thread-turn-row">
             <td>${renderTimeCell(turn.latestActivity)}</td>
-            <td><span class="thread-name">${escapeHtml(turnLabel)}</span><span class="thread-subtle">${escapeHtml(tf('thread.turn_call_count', { count: number.format(turn.callCount) }))}</span></td>
+            <td>
+              <span class="thread-name">${escapeHtml(turnLabel)}</span>
+              <span class="thread-subtle">${escapeHtml(tf('thread.turn_call_count', { count: number.format(turn.callCount) }))}</span>
+              <button class="turn-prompt-button" type="button" data-turn-prompt-index="${index}">${escapeHtml(t('button.view_prompt'))}</button>
+            </td>
             <td class="num">${timingCell(turn.totalDurationSeconds, t('table.duration'))}</td>
             <td class="num">${timingCell(turn.averageGapSeconds, t('table.previous_gap'))}</td>
             <td>${threadInitiatorSummary(turn)}</td>
@@ -344,6 +349,13 @@
           </table>
         </td>
       `;
+      tr.querySelectorAll('[data-turn-prompt-index]').forEach(button => {
+        button.addEventListener('click', event => {
+          event.stopPropagation();
+          const turn = turns[Number(button.dataset.turnPromptIndex || 0)];
+          if (turn) showTurnDetail(turn);
+        });
+      });
       return tr;
     }
 
@@ -399,6 +411,7 @@
               <span class="thread-meta">
                 <span class="thread-name">${escapeHtml(truncate(group.label, 72))}</span>
                 <span class="thread-subtle">${escapeHtml(turnNotes)}</span>
+                <button class="turn-prompt-button" type="button" data-turn-prompt>${escapeHtml(t('button.view_prompt'))}</button>
               </span>
             </div>
           </td>
@@ -415,6 +428,10 @@
           <td class="num">${costUsageCell(getPricingConfigured() ? moneyText(group.estimatedCost) : t('state.not_configured'), group.usageCredits)}</td>
           <td class="num">${pct(group.cacheRatio)}</td>
         `;
+        tr.querySelector('[data-turn-prompt]')?.addEventListener('click', event => {
+          event.stopPropagation();
+          showTurnDetail(group);
+        });
         tr.addEventListener('click', () => {
           if (expanded) {
             expandedThreads.delete(group.key);

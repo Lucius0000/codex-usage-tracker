@@ -510,6 +510,8 @@ def test_dashboard_and_csv_are_aggregate_only(tmp_path: Path) -> None:
     assert en_trans["source.auto_review"] == "Auto-review"
     assert en_trans["button.show_turn_evidence"] == "Show turn log evidence"
     assert en_trans["button.open_investigator"] == "Open investigator"
+    assert en_trans["button.view_prompt"] == "View prompt"
+    assert en_trans["detail.user_prompt"] == "User prompt"
     assert en_trans["call.open_hint"] == "Click a call row for deep diagnostics."
     assert en_trans["call.serialized_upper_bound"] == "Serialized local upper bound"
     assert en_trans["call.serialized_bucket_detail"] == "{count} fields · {chars} chars"
@@ -574,6 +576,11 @@ def test_dashboard_and_csv_are_aggregate_only(tmp_path: Path) -> None:
     assert "detail-section" in dashboard
     assert "detailToggle" in dashboard
     assert 'body[data-detail-panel="expanded"] .grid' in dashboard_css
+    assert 'body[data-detail-panel="expanded"]:not([data-active-view="call"])' in dashboard_css
+    assert "data-turn-prompt" in dashboard_tables_js
+    assert "showTurnDetail" in dashboard_details_js
+    assert "loadTurnPrompt" in dashboard_call_js
+    assert "promptEntriesForSelectedTurn" in dashboard_call_js
     assert "applyDetailPanelState()" in dashboard_js
     assert "time-cell" in dashboard_surface
     assert "formatTimestamp" in dashboard_js
