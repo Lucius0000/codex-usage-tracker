@@ -584,6 +584,7 @@ def test_dashboard_and_csv_are_aggregate_only(tmp_path: Path) -> None:
     assert "loadTurnPrompt" in dashboard_call_js
     assert "promptEntriesForSelectedTurn" in dashboard_call_js
     assert "applyDetailPanelState()" in dashboard_js
+    assert "const liveRefreshIntervalMs = 120000;" in dashboard_js
     assert "time-cell" in dashboard_surface
     assert "formatTimestamp" in dashboard_js
     assert "formatDuration" in dashboard_js

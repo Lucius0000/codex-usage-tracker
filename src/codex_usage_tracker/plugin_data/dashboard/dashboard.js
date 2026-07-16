@@ -178,7 +178,7 @@
     let includeArchived = initialPayloadIncludeArchived;
     if (liveRefreshSupported && initialState.historyScope === 'all') includeArchived = true;
     const needsInitialHistoryRefresh = liveRefreshSupported && includeArchived !== initialPayloadIncludeArchived;
-    const liveRefreshIntervalMs = 10000;
+    const liveRefreshIntervalMs = 120000;
     // Keep the legacy table responsive even when the backing payload contains
     // tens of thousands of calls. Only the visible window becomes DOM nodes.
     const pageSize = 100;
