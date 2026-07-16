@@ -158,6 +158,7 @@
   "caption.rows_loading_progress": "Carregando linhas: {loaded} de {total}",
   "caption.sort_direction": "{label} {direction}",
   "caption.threads": "Mostrando threads {threads} de chamadas filtradas {calls}, classificadas por {sort}. {loaded}. Clique em um tópico para expandir suas chamadas.",
+  "caption.thread_turns": "Showing {threads} threads and {turns} turns from {calls} filtered calls, sorted by {sort}. {loaded}. Click a thread to expand its turns.",
   "context.api_http": "O contexto API retornou HTTP {status}.",
   "context.api_unavailable": "O contexto API não está disponível aqui. Execute codex-usage-tracker serve-dashboard --open para carregamento de contexto sob demanda.",
   "context.auto_loading": "Carregando evidências de curva selecionada com saída de ferramenta incluída.",
@@ -214,6 +215,7 @@
   "dashboard.view.diagnostics": "Diagnóstico",
   "dashboard.view.insights": "Informações",
   "dashboard.view.threads": "Tópicos",
+  "dashboard.view.thread_turns": "Thread Turns",
   "date.custom": "Personalizado",
   "date.invalid_range": "Período inválido",
   "date.range_between": "{prefix} {start} a {end}",
@@ -560,5 +562,14 @@
   "thread.spawned_threads": "{count} tópicos gerados",
   "thread.subagent": "{count} subagente",
   "thread.unknown": "Tópico desconhecido",
-  "thread.unmatched_subagent": "subagente incomparável"
+  "thread.unmatched_subagent": "subagente incomparável",
+  "caption.turns": "Showing {turns} turns from {calls} filtered calls, sorted by {sort}. {loaded}. Click a turn to expand its calls.",
+  "dashboard.view.turns": "Turns",
+  "state.no_turns": "No turns match the current filters.",
+  "table.turns": "turns",
+  "thread.legacy_call": "Legacy call (no turn ID)",
+  "thread.turn_call_count": "{count} calls",
+  "thread.turn_count": "{count} turns",
+  "thread.turn_expand_label": "{action} {thread} {turn} calls.",
+  "thread.turn_number": "Turn {number}"
 }

@@ -137,7 +137,7 @@
 
     function costUsageCell(costText, creditValue) {
       const usage = creditValue === null || creditValue === undefined ? t('credit.no_rate') : credits(creditValue);
-      return `<span class="cost-cell" ${tooltipAttributes(`${t('metric.codex_credits')}: ${usage}`)}>${escapeHtml(costText)}</span>`;
+      return `<span class="cost-cell" ${tooltipAttributes(`${t('metric.codex_credits')}: ${usage}`)}><span>${escapeHtml(costText)}</span><span class="metric-sub">${escapeHtml(usage)}</span></span>`;
     }
 
     function cachedInputTokens(row) {

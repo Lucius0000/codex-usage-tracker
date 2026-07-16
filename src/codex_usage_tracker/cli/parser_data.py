@@ -96,6 +96,14 @@ def _add_dashboard_parsers(
     serve.add_argument("--codex-home", type=Path, default=DEFAULT_CODEX_HOME)
     serve.add_argument("--include-archived", action="store_true")
     serve.add_argument(
+        "--aggregate-only",
+        action="store_true",
+        help=(
+            "Keep startup, manual, and live refreshes aggregate-only; "
+            "do not build the local content index."
+        ),
+    )
+    serve.add_argument(
         "--json",
         action="store_true",
         dest="as_json",

@@ -19,6 +19,7 @@
       tf,
       topRecommendation,
       translateEffort,
+      turnIdentity,
       uncachedInputTokens,
       usageCreditValue,
     } = deps;
@@ -325,6 +326,7 @@
       }
       const groups = [...map.values()].map(group => {
         const calls = group.rows.slice().sort(chronological);
+        const latestAttachment = calls.length ? rowAttachment(calls[calls.length - 1]) : null;
         const totalTokens = calls.reduce((sum, row) => sum + Number(row.total_tokens || 0), 0);
         const inputTokens = calls.reduce((sum, row) => sum + Number(row.input_tokens || 0), 0);
         const cachedTokens = calls.reduce((sum, row) => sum + Number(row.cached_input_tokens || 0), 0);
@@ -356,9 +358,10 @@
         const lifecycle = threadLifecycle(calls, highCost, highContext);
         return {
           key: group.key,
-          label: group.label,
+          label: latestAttachment ? latestAttachment.label : group.label,
           calls,
           callCount: calls.length,
+          turnCount: new Set(calls.map(turnIdentity)).size,
           latestActivity,
           parentThreadLabel,
           modelSummary,
@@ -392,9 +395,41 @@
       return arrangeThreadGroups(groups, sortKey, sortDirection);
     }
 
+    function groupTurns(rows, sortKey, sortDirection, thresholds) {
+      const map = new Map();
+      for (const row of rows) {
+        const key = turnIdentity(row);
+        if (!map.has(key)) map.set(key, []);
+        map.get(key).push(row);
+      }
+      const groups = [...map.entries()].map(([key, calls]) => {
+        const [summary] = groupThreads(calls, sortKey, sortDirection, thresholds);
+        const first = calls.slice().sort(chronological)[0] || {};
+        return {
+          ...summary,
+          threadKey: summary.key,
+          key,
+          turnId: first.turn_id || '',
+          hasStableTurnId: Boolean(first.turn_id),
+        };
+      });
+      const byThread = new Map();
+      for (const group of groups) {
+        if (!byThread.has(group.threadKey)) byThread.set(group.threadKey, []);
+        byThread.get(group.threadKey).push(group);
+      }
+      for (const threadGroups of byThread.values()) {
+        threadGroups
+          .sort((a, b) => String(a.latestActivity).localeCompare(String(b.latestActivity)))
+          .forEach((group, index) => { group.turnNumber = index + 1; });
+      }
+      return arrangeThreadGroups(groups, sortKey, sortDirection);
+    }
+
     return {
       compareCalls,
       groupThreads,
+      groupTurns,
       rowAttentionScore,
       severityForScore,
       signalCount,

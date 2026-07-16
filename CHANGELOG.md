@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add legacy-dashboard Turns and Thread Turns views: the flat view groups every model call belonging to the same Codex turn, while the hierarchical view groups turns under stable threads. Both show aggregate token, estimated cost, and Codex credit usage.
+- Use stable session identity for legacy thread grouping so renaming a Codex task does not split one task into multiple dashboard threads.
+- Add aggregate-only live refresh support and normalize unsigned Windows filesystem identifiers before storing them in SQLite.
+
 ## 0.19.0 - 2026-07-15
 
 - Redesign Limits Intelligence around weekly credits-per-percentage capacity

@@ -68,6 +68,7 @@ def serve_dashboard(
     projects_path: Path = DEFAULT_PROJECTS_PATH,
     privacy_mode: str = "normal",
     language: str | None = None,
+    aggregate_only_refresh: bool = False,
 ) -> None:
     """Generate and serve the dashboard plus a localhost-only context endpoint."""
 
@@ -128,6 +129,7 @@ def serve_dashboard(
         compression_jobs=compression_jobs,
         query_cache=query_cache,
         allowance_query_cache=allowance_query_cache,
+        aggregate_only_refresh=aggregate_only_refresh,
     )
     server = ThreadingHTTPServer((host, port), handler)
     legacy_url = f"http://{_url_host(host)}:{port}/{output.name}"

@@ -158,6 +158,7 @@
   "caption.rows_loading_progress": "جار تحميل الصفوف: {loaded} من {total}",
   "caption.sort_direction": "{label} {direction}",
   "caption.threads": "عرض سلاسل {threads} من المكالمات المصفاة {calls}، مرتبة حسب {sort}. {loaded}. انقر فوق سلسلة رسائل لتوسيع مكالماتها.",
+  "caption.thread_turns": "Showing {threads} threads and {turns} turns from {calls} filtered calls, sorted by {sort}. {loaded}. Click a thread to expand its turns.",
   "context.api_http": "تم إرجاع السياق API HTTP {status}.",
   "context.api_unavailable": "السياق API غير متوفر هنا. قم بتشغيل codex-usage-tracker serve-dashboard --open لتحميل السياق عند الطلب.",
   "context.auto_loading": "تحميل دليل الدوران المحدد مع تضمين مخرجات الأداة.",
@@ -214,6 +215,7 @@
   "dashboard.view.diagnostics": "التشخيص",
   "dashboard.view.insights": "رؤى",
   "dashboard.view.threads": "المواضيع",
+  "dashboard.view.thread_turns": "Thread Turns",
   "date.custom": "مخصص",
   "date.invalid_range": "النطاق الزمني غير صالح",
   "date.range_between": "{prefix} {start} إلى {end}",
@@ -560,5 +562,14 @@
   "thread.spawned_threads": "{count} المواضيع الناتجة",
   "thread.subagent": "{count} الوكيل الفرعي",
   "thread.unknown": "خيط غير معروف",
-  "thread.unmatched_subagent": "وكيل فرعي لا مثيل له"
+  "thread.unmatched_subagent": "وكيل فرعي لا مثيل له",
+  "caption.turns": "Showing {turns} turns from {calls} filtered calls, sorted by {sort}. {loaded}. Click a turn to expand its calls.",
+  "dashboard.view.turns": "Turns",
+  "state.no_turns": "No turns match the current filters.",
+  "table.turns": "turns",
+  "thread.legacy_call": "Legacy call (no turn ID)",
+  "thread.turn_call_count": "{count} calls",
+  "thread.turn_count": "{count} turns",
+  "thread.turn_expand_label": "{action} {thread} {turn} calls.",
+  "thread.turn_number": "Turn {number}"
 }

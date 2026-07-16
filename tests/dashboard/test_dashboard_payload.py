@@ -291,6 +291,7 @@ def test_dashboard_and_csv_are_aggregate_only(tmp_path: Path) -> None:
     assert "insightsView" in dashboard
     assert "callsView" in dashboard
     assert "threadsView" in dashboard
+    assert "threadTurnsView" in dashboard
     assert "diagnosticsView" in dashboard
     assert "diagnosticsPanel" in dashboard
     assert "/api/diagnostics/facts" in dashboard_diagnostics_js

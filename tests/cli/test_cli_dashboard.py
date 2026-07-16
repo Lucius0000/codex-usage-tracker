@@ -23,6 +23,7 @@ def test_serve_dashboard_json_reports_react_url_and_legacy_fallback(
 
     args = argparse.Namespace(
         allowance=tmp_path / "allowance.json",
+        aggregate_only=True,
         as_json=True,
         codex_home=tmp_path / "codex-home",
         context_api="explicit",
@@ -53,3 +54,5 @@ def test_serve_dashboard_json_reports_react_url_and_legacy_fallback(
     assert payload["legacy_dashboard_url"] == "http://127.0.0.1:8765/dashboard.html"
     assert payload["dashboard_path"] == str(tmp_path / "dashboard.html")
     assert served["open_browser"] is True
+    assert served["aggregate_only_refresh"] is True
+    assert payload["aggregate_only"] is True

@@ -47,6 +47,7 @@
       resolvedParentThreadName,
       resolvedParentSessionUpdatedAt,
       resolveThreadAttachment,
+      turnIdentity,
       chronological,
       adjacentThreadCalls,
       buildCallAdjacencyIndex,
@@ -137,6 +138,8 @@
     const insightsViewEl = document.getElementById('insightsView');
     const callsViewEl = document.getElementById('callsView');
     const threadsViewEl = document.getElementById('threadsView');
+    const threadTurnsViewEl = document.getElementById('threadTurnsView');
+    const turnsViewEl = document.getElementById('turnsView');
     const diagnosticsViewEl = document.getElementById('diagnosticsView');
     const insightsPanelEl = document.getElementById('insightsPanel');
     const insightCardsEl = document.getElementById('insightCards');
@@ -194,7 +197,7 @@
     const allowedDatePresets = new Set(Object.keys(datePresetLabels));
     const defaultDashboardView = 'calls';
     const defaultDashboardSort = 'time';
-    let activeView = ['calls', 'threads', 'insights', 'diagnostics', 'call'].includes(initialState.view) ? initialState.view : defaultDashboardView;
+    let activeView = ['calls', 'threads', 'thread-turns', 'turns', 'insights', 'diagnostics', 'call'].includes(initialState.view) ? initialState.view : defaultDashboardView;
     document.body.dataset.activeView = activeView;
     let sortKey = optionValueExists(sortEl, initialState.sort) ? initialState.sort : sortEl.value || defaultDashboardSort;
     let sortDirection = ['asc', 'desc'].includes(initialState.direction) ? initialState.direction : defaultSortDirection(sortKey);
@@ -933,6 +936,7 @@
       tf,
       topRecommendation,
       translateEffort,
+      turnIdentity,
       uncachedInputTokens,
       usageCreditValue,
     });
@@ -953,6 +957,12 @@
     }
     function groupThreads(rows) {
       return dashboardAnalysis.groupThreads(rows, sortKey, sortDirection, {
+        highCost: threshold('high_cost_usd', 1),
+        highContext: threshold('high_context_percent', 0.6),
+      });
+    }
+    function groupTurns(rows) {
+      return dashboardAnalysis.groupTurns(rows, sortKey, sortDirection, {
         highCost: threshold('high_cost_usd', 1),
         highContext: threshold('high_context_percent', 0.6),
       });
@@ -1100,6 +1110,7 @@
       getThreadCallSortKey: () => threadCallSortKey,
       getThreadCallVisiblePages: () => threadCallVisiblePages,
       groupThreads,
+      groupTurns,
       initialUrlParams: urlParams,
       loadedRowsDescription,
       moneyText,
@@ -1163,6 +1174,8 @@
         insightsViewEl.setAttribute('aria-pressed', 'false');
         callsViewEl.setAttribute('aria-pressed', 'false');
         threadsViewEl.setAttribute('aria-pressed', 'false');
+        threadTurnsViewEl.setAttribute('aria-pressed', 'false');
+        turnsViewEl.setAttribute('aria-pressed', 'false');
         diagnosticsViewEl.setAttribute('aria-pressed', 'false');
         callInvestigator.renderCallInvestigator(Array.from(rowByRecordId.values()));
         fitModelPills();
@@ -1189,6 +1202,8 @@
       insightsViewEl.setAttribute('aria-pressed', activeView === 'insights' ? 'true' : 'false');
       callsViewEl.setAttribute('aria-pressed', activeView === 'calls' ? 'true' : 'false');
       threadsViewEl.setAttribute('aria-pressed', activeView === 'threads' ? 'true' : 'false');
+      threadTurnsViewEl.setAttribute('aria-pressed', activeView === 'thread-turns' ? 'true' : 'false');
+      turnsViewEl.setAttribute('aria-pressed', activeView === 'turns' ? 'true' : 'false');
       diagnosticsViewEl.setAttribute('aria-pressed', activeView === 'diagnostics' ? 'true' : 'false');
       renderInsightPanel(rows);
       if (activeView === 'call') {
@@ -1197,6 +1212,10 @@
         dashboardDiagnostics.renderDiagnostics(dateRange);
       } else if (activeView === 'threads') {
         renderThreads(rows);
+      } else if (activeView === 'thread-turns') {
+        renderThreads(rows, 'thread-turns');
+      } else if (activeView === 'turns') {
+        renderTurns(rows);
       } else if (activeView === 'insights') {
         renderThreads(rows, 'insights');
       } else {
@@ -1212,6 +1231,9 @@
     }
     function renderThreads(rows, mode = 'threads') {
       dashboardTables.renderThreads(rows, mode);
+    }
+    function renderTurns(rows) {
+      dashboardTables.renderTurns(rows);
     }
     function renderThreadCalls(group) {
       return dashboardTables.renderThreadCalls(group);
@@ -1278,7 +1300,7 @@
       render();
       if (!liveRefreshSupported) return;
       scheduleAutoRefresh();
-      if (['calls', 'threads', 'insights'].includes(activeView)) {
+      if (['calls', 'threads', 'thread-turns', 'turns', 'insights'].includes(activeView)) {
         if (rowsNeedHydration()) {
           hydrateDashboardRows();
         } else if (autoRefreshEl.checked) {
@@ -1287,7 +1309,7 @@
       }
     }
     async function routeBackToDashboard(view = 'calls') {
-      activeView = ['calls', 'threads', 'insights'].includes(view) ? view : 'calls';
+      activeView = ['calls', 'threads', 'thread-turns', 'turns', 'insights'].includes(view) ? view : 'calls';
       resetVisibleRows();
       if (liveRefreshSupported && !data.length) {
         autoRefreshEl.checked = true;
@@ -1537,6 +1559,8 @@
       t,
       tf,
       threadsViewEl,
+      threadTurnsViewEl,
+      turnsViewEl,
       toggleDetailPanel: () => setDetailPanelExpanded(!detailPanelExpanded),
       toTopEl,
       updateHistoryScopeControl,

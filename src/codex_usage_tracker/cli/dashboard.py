@@ -74,6 +74,7 @@ def run_serve_dashboard(args: argparse.Namespace) -> int:
                 "since": args.since,
                 "context_api": _context_api(args),
                 "refresh_before_start": args.refresh,
+                "aggregate_only": getattr(args, "aggregate_only", False),
                 "privacy_mode": args.privacy_mode,
                 "include_archived": args.include_archived,
                 "language": _language(args),
@@ -88,6 +89,7 @@ def run_serve_dashboard(args: argparse.Namespace) -> int:
             allowance_path=args.allowance,
             rate_card_path=args.rate_card,
             thresholds_path=args.thresholds,
+            aggregate_only=getattr(args, "aggregate_only", False),
         )
     serve_dashboard(
         db_path=args.db,
@@ -108,6 +110,7 @@ def run_serve_dashboard(args: argparse.Namespace) -> int:
         projects_path=args.projects,
         privacy_mode=args.privacy_mode,
         language=_language(args),
+        aggregate_only_refresh=getattr(args, "aggregate_only", False),
     )
     return 0
 

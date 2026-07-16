@@ -95,39 +95,44 @@
   }
 
   function resolveThreadAttachment(row) {
+    const parentThreadName = resolvedParentThreadName(row);
+    const parentSessionId = row.thread_attachment_parent_session_id || row.parent_session_id || null;
+    const stableSessionId = parentSessionId || row.session_id || '';
+    if (stableSessionId) {
+      return {
+        key: `session:${stableSessionId}`,
+        label: parentThreadName
+          || row.thread_attachment_label
+          || row.thread_name
+          || (parentSessionId ? `Parent ${stableSessionId}` : stableSessionId),
+        relation: row.thread_attachment_relation
+          || (parentSessionId ? (parentThreadName ? 'explicit parent thread' : 'explicit parent') : (row.thread_name ? 'direct' : 'session')),
+        parentSessionId,
+      };
+    }
     if (row.thread_attachment_key && row.thread_attachment_label) {
       return {
         key: row.thread_attachment_key,
         label: row.thread_attachment_label,
         relation: row.thread_attachment_relation || 'session',
-        parentSessionId: row.thread_attachment_parent_session_id || row.parent_session_id || null,
+        parentSessionId: null,
       };
     }
     if (row.thread_name) {
       return { key: `thread:${row.thread_name}`, label: row.thread_name, relation: 'direct' };
     }
-    const parentThreadName = resolvedParentThreadName(row);
-    if (row.parent_session_id && parentThreadName) {
-      return {
-        key: `thread:${parentThreadName}`,
-        label: parentThreadName,
-        relation: 'explicit parent thread',
-        parentSessionId: row.parent_session_id,
-      };
-    }
-    if (row.parent_session_id) {
-      return {
-        key: `session:${row.parent_session_id}`,
-        label: `Parent ${row.parent_session_id}`,
-        relation: 'explicit parent',
-        parentSessionId: row.parent_session_id,
-      };
-    }
     return {
-      key: `session:${row.session_id || 'unknown'}`,
-      label: row.session_id || 'Unknown thread',
+      key: `record:${row.record_id || 'unknown'}`,
+      label: 'Unknown thread',
       relation: isSubagent(row) ? 'unmatched subagent' : 'session',
     };
+  }
+
+  function turnIdentity(row) {
+    const threadKey = resolveThreadAttachment(row).key;
+    const turnId = String(row.turn_id || '').trim();
+    if (turnId) return `${threadKey}|turn:${turnId}`;
+    return `${threadKey}|call:${row.record_id || row.event_timestamp || 'unknown'}`;
   }
 
   function chronological(a, b) {
@@ -269,6 +274,7 @@
     resolvedParentThreadName,
     resolvedParentSessionUpdatedAt,
     resolveThreadAttachment,
+    turnIdentity,
     chronological,
     resolvedThreadRows,
     buildCallAdjacencyIndex,

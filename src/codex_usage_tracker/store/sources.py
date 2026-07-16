@@ -21,6 +21,8 @@ from codex_usage_tracker.parser.state import (
 )
 
 _PREFIX_TAIL_BYTES = 64 * 1024
+_SQLITE_INT64_MODULUS = 1 << 64
+_SQLITE_INT64_MAX = (1 << 63) - 1
 
 
 @dataclass(frozen=True)
@@ -273,10 +275,17 @@ def _source_file_metadata(path: Path) -> dict[str, int] | None:
     return {
         "size_bytes": int(stat.st_size),
         "mtime_ns": int(stat.st_mtime_ns),
-        "source_device": int(stat.st_dev),
-        "source_inode": int(stat.st_ino),
+        "source_device": _sqlite_int64(stat.st_dev),
+        "source_inode": _sqlite_int64(stat.st_ino),
         "is_archived": _is_archived_source_file(path),
     }
+
+
+def _sqlite_int64(value: int) -> int:
+    """Normalize unsigned filesystem identifiers for SQLite INTEGER storage."""
+
+    normalized = int(value) % _SQLITE_INT64_MODULUS
+    return normalized if normalized <= _SQLITE_INT64_MAX else normalized - _SQLITE_INT64_MODULUS
 
 
 def _is_archived_source_file(path: Path) -> int:

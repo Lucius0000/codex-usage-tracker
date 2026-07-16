@@ -158,6 +158,7 @@
   "caption.rows_loading_progress": "Загрузка строк: {loaded} из {total}",
   "caption.sort_direction": "{label} {direction}",
   "caption.threads": "Показаны потоки {threads} из отфильтрованных вызовов {calls}, отсортированные по {sort}. {loaded}. Щелкните цепочку, чтобы развернуть ее вызовы.",
+  "caption.thread_turns": "Showing {threads} threads and {turns} turns from {calls} filtered calls, sorted by {sort}. {loaded}. Click a thread to expand its turns.",
   "context.api_http": "Контекст API вернул HTTP {status}.",
   "context.api_unavailable": "Контекст API здесь недоступен. Запустите codex-usage-tracker serve-dashboard --open для загрузки контекста по требованию.",
   "context.auto_loading": "Загрузка данных выбранного поворота с включением выходных данных инструмента.",
@@ -214,6 +215,7 @@
   "dashboard.view.diagnostics": "Диагностика",
   "dashboard.view.insights": "Информация",
   "dashboard.view.threads": "Темы",
+  "dashboard.view.thread_turns": "Thread Turns",
   "date.custom": "Пользовательский",
   "date.invalid_range": "Неверный диапазон дат.",
   "date.range_between": "От {prefix} от {start} до {end}",
@@ -560,5 +562,14 @@
   "thread.spawned_threads": "{count} создал темы",
   "thread.subagent": "{count} субагент",
   "thread.unknown": "Неизвестная тема",
-  "thread.unmatched_subagent": "непревзойденный субагент"
+  "thread.unmatched_subagent": "непревзойденный субагент",
+  "caption.turns": "Showing {turns} turns from {calls} filtered calls, sorted by {sort}. {loaded}. Click a turn to expand its calls.",
+  "dashboard.view.turns": "Turns",
+  "state.no_turns": "No turns match the current filters.",
+  "table.turns": "turns",
+  "thread.legacy_call": "Legacy call (no turn ID)",
+  "thread.turn_call_count": "{count} calls",
+  "thread.turn_count": "{count} turns",
+  "thread.turn_expand_label": "{action} {thread} {turn} calls.",
+  "thread.turn_number": "Turn {number}"
 }

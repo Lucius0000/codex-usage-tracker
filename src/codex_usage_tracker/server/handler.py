@@ -101,6 +101,7 @@ class _UsageDashboardHandler(
         privacy_mode: str = "normal",
         rate_card_path: Path = DEFAULT_RATE_CARD_PATH,
         language: str = "en",
+        aggregate_only_refresh: bool = False,
         **kwargs: object,
     ) -> None:
         self._db_path = db_path
@@ -111,6 +112,7 @@ class _UsageDashboardHandler(
         self._projects_path = projects_path
         self._privacy_mode = privacy_mode
         self._language = normalize_language(language)
+        self._aggregate_only_refresh = aggregate_only_refresh
         self._limit = limit
         self._since = since
         self._codex_home = codex_home
@@ -486,6 +488,7 @@ class _UsageDashboardHandler(
             thresholds_path=self._thresholds_path,
             include_archived_default=self._include_archived,
             refresh_lock=self._refresh_lock,
+            aggregate_only_default=self._aggregate_only_refresh,
             refresh_jobs=self._refresh_jobs,
             has_valid_api_token=self._has_valid_api_token,
             send_error=self._send_error,
@@ -519,6 +522,7 @@ class _UsageDashboardHandler(
             limit_default=self._limit,
             codex_home=self._codex_home,
             refresh_lock=self._refresh_lock,
+            aggregate_only_default=self._aggregate_only_refresh,
             has_valid_api_token=self._has_valid_api_token,
             send_error=self._send_error,
             send_exception=self._send_exception,

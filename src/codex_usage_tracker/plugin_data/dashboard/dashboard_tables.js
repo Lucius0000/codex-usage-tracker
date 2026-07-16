@@ -57,6 +57,7 @@
       usageCreditValue,
       visibleSlice,
       groupThreads,
+      groupTurns,
     } = deps;
 
     function timingCell(value, label) {
@@ -131,7 +132,7 @@
     function renderThreads(rows, mode = 'threads') {
       const groups = groupThreads(rows);
       ensurePendingFocusVisibleInGroups(groups);
-      if (!getInitialThreadExpansionApplied() && (getActiveView() === 'threads' || getActiveView() === 'insights')) {
+      if (!getInitialThreadExpansionApplied() && (getActiveView() === 'threads' || getActiveView() === 'thread-turns' || getActiveView() === 'insights')) {
         const expansion = initialUrlParams.get('expand');
         if (expansion === 'all') {
           groups.forEach(group => expandedThreads.add(group.key));
@@ -142,14 +143,20 @@
       }
       const page = visibleSlice(groups);
       updateLoadMoreControl(page, 'table.threads');
-      tableTitleEl.textContent = mode === 'insights' ? t('dashboard.top_threads_by_attention') : t('dashboard.view.threads');
+      tableTitleEl.textContent = mode === 'insights'
+        ? t('dashboard.top_threads_by_attention')
+        : mode === 'thread-turns'
+          ? t('dashboard.view.thread_turns')
+          : t('dashboard.view.threads');
       const preset = activePresetDefinition();
       const prefix = preset ? `${t(preset.captionKey)}. ` : '';
-      tableCaptionEl.textContent = `${prefix}${dateCaptionPrefix()}${tf('caption.threads', { threads: number.format(groups.length), calls: number.format(rows.length), sort: tableCaptionEl.dataset.sortDescription, loaded: loadedRowsDescription() })}`;
+      const captionKey = mode === 'thread-turns' ? 'caption.thread_turns' : 'caption.threads';
+      tableCaptionEl.textContent = `${prefix}${dateCaptionPrefix()}${tf(captionKey, { threads: number.format(groups.length), turns: number.format(groups.reduce((sum, group) => sum + group.turnCount, 0)), calls: number.format(rows.length), sort: tableCaptionEl.dataset.sortDescription, loaded: loadedRowsDescription() })}`;
       for (const group of page.items) {
         const tr = document.createElement('tr');
         const expanded = expandedThreads.has(group.key);
         const threadNotes = [
+          mode === 'thread-turns' ? tf('thread.turn_count', { count: number.format(group.turnCount) }) : '',
           `${number.format(group.callCount)} ${t('table.calls')}`,
           group.pricingStatus,
           group.parentThreadLabel ? tf('thread.spawned_from', { thread: group.parentThreadLabel }) : '',
@@ -206,7 +213,7 @@
         tr.addEventListener('mouseenter', () => showThreadDetail(group));
         rowsEl.appendChild(tr);
         if (expanded) {
-          rowsEl.appendChild(renderThreadCalls(group));
+          rowsEl.appendChild(mode === 'thread-turns' ? renderThreadTurnRows(group) : renderThreadCalls(group));
         }
       }
       if (!groups.length) {
@@ -287,9 +294,155 @@
       return tr;
     }
 
+    function renderThreadTurnRows(group) {
+      const tr = document.createElement('tr');
+      tr.className = 'thread-child-row thread-turn-child-row';
+      const turns = groupTurns(group.calls);
+      const turnRows = turns.map(turn => {
+        const turnLabel = turn.hasStableTurnId
+          ? tf('thread.turn_number', { number: number.format(turn.turnNumber) })
+          : t('thread.legacy_call');
+        return `
+          <tr class="thread-turn-row">
+            <td>${renderTimeCell(turn.latestActivity)}</td>
+            <td><span class="thread-name">${escapeHtml(turnLabel)}</span><span class="thread-subtle">${escapeHtml(tf('thread.turn_call_count', { count: number.format(turn.callCount) }))}</span></td>
+            <td class="num">${timingCell(turn.totalDurationSeconds, t('table.duration'))}</td>
+            <td class="num">${timingCell(turn.averageGapSeconds, t('table.previous_gap'))}</td>
+            <td>${threadInitiatorSummary(turn)}</td>
+            <td><span class="pill model-pill" data-full-label="${escapeHtml(short(turn.modelSummary))}">${escapeHtml(short(turn.modelSummary))}</span></td>
+            <td>${effortCell(truncate(turn.effortSummary, 28), turn.effortTooltip)}</td>
+            <td class="num token-cell">${tokenNumberCell(turn.totalTokens, t('metric.total_tokens'))}</td>
+            <td class="num token-cell">${tokenNumberCell(turn.cachedTokens, t('metric.cached_input'))}</td>
+            <td class="num token-cell">${tokenNumberCell(turn.uncachedTokens, t('metric.uncached_input'))}</td>
+            <td class="num token-cell">${tokenNumberCell(turn.outputTokens, t('metric.output_tokens'))}</td>
+            <td class="num token-cell">${tokenNumberCell(turn.reasoningOutputTokens, t('metric.reasoning_output'))}</td>
+            <td class="num">${costUsageCell(getPricingConfigured() ? moneyText(turn.estimatedCost) : t('state.not_configured'), turn.usageCredits)}</td>
+            <td class="num">${pct(turn.cacheRatio)}</td>
+          </tr>
+        `;
+      }).join('');
+      tr.innerHTML = `
+        <td class="child-cell" colspan="14">
+          <table class="thread-call-table thread-turn-table" aria-label="${escapeHtml(`${group.label} ${t('table.turns')}`)}">
+            <thead><tr>
+              <th>${escapeHtml(t('table.time'))}</th>
+              <th>${escapeHtml(t('dashboard.view.turns'))}</th>
+              <th class="num">${escapeHtml(t('table.duration'))}</th>
+              <th class="num">${escapeHtml(t('table.previous_gap'))}</th>
+              <th>${escapeHtml(t('table.initiated'))}</th>
+              <th>${escapeHtml(t('table.model'))}</th>
+              <th>${escapeHtml(t('table.effort'))}</th>
+              <th class="num">${escapeHtml(t('table.tokens'))}</th>
+              <th class="num">${escapeHtml(t('table.cached'))}</th>
+              <th class="num">${escapeHtml(t('table.uncached'))}</th>
+              <th class="num">${escapeHtml(t('table.output'))}</th>
+              <th class="num">${escapeHtml(t('metric.reasoning_output'))}</th>
+              <th class="num">${escapeHtml(t('table.cost'))}</th>
+              <th class="num">${escapeHtml(t('table.cache'))}</th>
+            </tr></thead>
+            <tbody>${turnRows}</tbody>
+          </table>
+        </td>
+      `;
+      return tr;
+    }
+
+    function renderTurns(rows) {
+      const groups = groupTurns(rows);
+      ensurePendingFocusVisibleInGroups(groups);
+      if (!getInitialThreadExpansionApplied() && getActiveView() === 'turns') {
+        const expansion = initialUrlParams.get('expand');
+        if (expansion === 'all') {
+          groups.forEach(group => expandedThreads.add(group.key));
+        } else if (expansion === 'first' && groups[0]) {
+          expandedThreads.add(groups[0].key);
+        }
+        setInitialThreadExpansionApplied(true);
+      }
+      const page = visibleSlice(groups);
+      updateLoadMoreControl(page, 'table.turns');
+      tableTitleEl.textContent = t('dashboard.view.turns');
+      const preset = activePresetDefinition();
+      const prefix = preset ? `${t(preset.captionKey)}. ` : '';
+      tableCaptionEl.textContent = `${prefix}${dateCaptionPrefix()}${tf('caption.turns', {
+        turns: number.format(groups.length),
+        calls: number.format(rows.length),
+        sort: tableCaptionEl.dataset.sortDescription,
+        loaded: loadedRowsDescription(),
+      })}`;
+      for (const group of page.items) {
+        const tr = document.createElement('tr');
+        const expanded = expandedThreads.has(group.key);
+        const turnLabel = group.hasStableTurnId
+          ? tf('thread.turn_number', { number: number.format(group.turnNumber) })
+          : t('thread.legacy_call');
+        const turnNotes = [
+          turnLabel,
+          tf('thread.turn_call_count', { count: number.format(group.callCount) }),
+          group.pricingStatus,
+        ].filter(Boolean).join(' - ');
+        tr.className = `thread-row turn-row${getSelectedThreadKey() === group.key ? ' selected-row' : ''}`;
+        tr.dataset.threadKey = group.key;
+        tr.tabIndex = 0;
+        tr.setAttribute('role', 'button');
+        tr.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        tr.setAttribute('aria-label', tf('thread.turn_expand_label', {
+          action: expanded ? t('thread.collapse') : t('thread.expand'),
+          thread: group.label,
+          turn: turnLabel,
+        }));
+        tr.innerHTML = `
+          <td>${renderTimeCell(group.latestActivity)}</td>
+          <td>
+            <div class="thread-title">
+              <span class="thread-toggle" aria-hidden="true">${expanded ? '-' : '+'}</span>
+              <span class="thread-meta">
+                <span class="thread-name">${escapeHtml(truncate(group.label, 72))}</span>
+                <span class="thread-subtle">${escapeHtml(turnNotes)}</span>
+              </span>
+            </div>
+          </td>
+          <td class="num">${timingCell(group.totalDurationSeconds, t('table.duration'))}</td>
+          <td class="num">${timingCell(group.averageGapSeconds, t('table.previous_gap'))}</td>
+          <td>${threadInitiatorSummary(group)}</td>
+          <td><span class="pill model-pill" data-full-label="${escapeHtml(short(group.modelSummary))}">${escapeHtml(short(group.modelSummary))}</span></td>
+          <td>${effortCell(truncate(group.effortSummary, 28), group.effortTooltip)}</td>
+          <td class="num token-cell">${tokenNumberCell(group.totalTokens, t('metric.total_tokens'))}</td>
+          <td class="num token-cell">${tokenNumberCell(group.cachedTokens, t('metric.cached_input'))}</td>
+          <td class="num token-cell">${tokenNumberCell(group.uncachedTokens, t('metric.uncached_input'))}</td>
+          <td class="num token-cell">${tokenNumberCell(group.outputTokens, t('metric.output_tokens'))}</td>
+          <td class="num token-cell">${tokenNumberCell(group.reasoningOutputTokens, t('metric.reasoning_output'))}</td>
+          <td class="num">${costUsageCell(getPricingConfigured() ? moneyText(group.estimatedCost) : t('state.not_configured'), group.usageCredits)}</td>
+          <td class="num">${pct(group.cacheRatio)}</td>
+        `;
+        tr.addEventListener('click', () => {
+          if (expanded) {
+            expandedThreads.delete(group.key);
+          } else {
+            expandedThreads.add(group.key);
+          }
+          selectThread(group);
+          renderWithState();
+        });
+        tr.addEventListener('keydown', event => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            tr.click();
+          }
+        });
+        tr.addEventListener('mouseenter', () => showThreadDetail(group));
+        rowsEl.appendChild(tr);
+        if (expanded) rowsEl.appendChild(renderThreadCalls(group));
+      }
+      if (!groups.length) {
+        rowsEl.innerHTML = `<tr><td class="empty-state" colspan="14">${escapeHtml(t('state.no_turns'))}</td></tr>`;
+      }
+    }
+
     return {
       renderCalls,
       renderThreads,
+      renderTurns,
       renderThreadCalls,
       threadCallHeader,
     };

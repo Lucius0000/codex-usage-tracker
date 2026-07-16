@@ -191,6 +191,7 @@ def handle_refresh_job_start_request(
     rate_card_path: Path = DEFAULT_RATE_CARD_PATH,
     thresholds_path: Path = DEFAULT_THRESHOLDS_PATH,
     include_archived_default: bool,
+    aggregate_only_default: bool = False,
     refresh_lock: Any,
     refresh_jobs: RefreshJobRegistry,
     has_valid_api_token: TokenValidator,
@@ -205,7 +206,9 @@ def handle_refresh_job_start_request(
     include_archived = parse_bool_query_value(
         first_query_value(params.get("include_archived")), include_archived_default
     )
-    aggregate_only = parse_bool_query_value(first_query_value(params.get("aggregate_only")), False)
+    aggregate_only = aggregate_only_default or parse_bool_query_value(
+        first_query_value(params.get("aggregate_only")), False
+    )
     payload = refresh_jobs.start_refresh(
         codex_home=codex_home,
         db_path=db_path,
@@ -258,6 +261,7 @@ def handle_usage_request(
     limit_default: int,
     codex_home: Path,
     refresh_lock: Any,
+    aggregate_only_default: bool = False,
     has_valid_api_token: TokenValidator,
     send_error: ErrorSender,
     send_exception: ExceptionSender,
@@ -284,6 +288,7 @@ def handle_usage_request(
             codex_home=codex_home,
             refresh_lock=refresh_lock,
             refresh_allowed=has_valid_api_token(params),
+            aggregate_only_default=aggregate_only_default,
         )
     except UsageRefreshAuthError as exc:
         send_error(HTTPStatus.FORBIDDEN, str(exc))
@@ -310,6 +315,7 @@ def refresh_usage_payload(
     thresholds_path: Path = DEFAULT_THRESHOLDS_PATH,
     include_archived: bool,
     refresh_lock: Any,
+    aggregate_only: bool = False,
 ) -> tuple[dict[str, object], float]:
     """Refresh the usage index and return the live API refresh payload."""
     refresh_started = perf_counter()
@@ -322,6 +328,7 @@ def refresh_usage_payload(
             allowance_path=allowance_path,
             rate_card_path=rate_card_path,
             thresholds_path=thresholds_path,
+            aggregate_only=aggregate_only,
         )
     return (
         {
@@ -332,6 +339,7 @@ def refresh_usage_payload(
             "db_path": result.db_path,
             "parser_diagnostics": result.parser_diagnostics,
             "include_archived": include_archived,
+            "aggregate_only": aggregate_only,
         },
         elapsed_ms(refresh_started),
     )
@@ -356,6 +364,7 @@ def usage_payload(
     codex_home: Path,
     refresh_lock: Any,
     refresh_allowed: bool,
+    aggregate_only_default: bool = False,
 ) -> dict[str, object]:
     """Build the live usage dashboard payload from query parameters."""
     params = parse_qs(query)
@@ -390,6 +399,7 @@ def usage_payload(
             thresholds_path=thresholds_path,
             include_archived=include_archived,
             refresh_lock=refresh_lock,
+            aggregate_only=aggregate_only_default,
         )
 
     payload_started = perf_counter()

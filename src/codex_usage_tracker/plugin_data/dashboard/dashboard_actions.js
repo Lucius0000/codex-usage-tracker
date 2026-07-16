@@ -183,7 +183,13 @@
         { label: 'record_id', field: 'record_id' },
       ];
       const csv = stateManager.toCsv(rows, columns);
-      const suffix = getActiveView() === 'threads' ? 'thread-filtered-calls' : `${getActiveView()}-calls`;
+      const suffix = getActiveView() === 'threads'
+        ? 'thread-filtered-calls'
+        : getActiveView() === 'thread-turns'
+          ? 'thread-turn-filtered-calls'
+        : getActiveView() === 'turns'
+          ? 'turn-filtered-calls'
+          : `${getActiveView()}-calls`;
       stateManager.downloadText(`codex-usage-${suffix}.csv`, csv, 'text/csv;charset=utf-8');
       showActionStatus(tf('action.exported', { count: number.format(rows.length) }));
     }

@@ -59,6 +59,8 @@
       t,
       tf,
       threadsViewEl,
+      threadTurnsViewEl,
+      turnsViewEl,
       toggleDetailPanel,
       toTopEl,
       updateHistoryScopeControl,
@@ -71,6 +73,8 @@
     insightsViewEl.addEventListener('click', () => setView('insights'));
     callsViewEl.addEventListener('click', () => setView('calls'));
     threadsViewEl.addEventListener('click', () => setView('threads'));
+    threadTurnsViewEl.addEventListener('click', () => setView('thread-turns'));
+    turnsViewEl.addEventListener('click', () => setView('turns'));
     diagnosticsViewEl.addEventListener('click', () => setView('diagnostics'));
     clearPresetEl.addEventListener('click', clearPreset);
     copyViewLinkEl.addEventListener('click', copyCurrentViewLink);
@@ -118,7 +122,9 @@
       if (event.key === '1') setView('insights');
       if (event.key === '2') setView('calls');
       if (event.key === '3') setView('threads');
-      if (event.key === '4') setView('diagnostics');
+      if (event.key === '4') setView('thread-turns');
+      if (event.key === '5') setView('turns');
+      if (event.key === '6') setView('diagnostics');
     });
     window.addEventListener('scroll', updateToTopVisibility, { passive: true });
     toTopEl.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));

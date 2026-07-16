@@ -12,6 +12,7 @@ from codex_usage_tracker.parser.state import (
 )
 from codex_usage_tracker.store.schema import init_db
 from codex_usage_tracker.store.sources import (
+    _sqlite_int64,
     source_logs_requiring_parse,
     upsert_source_file_metadata,
 )
@@ -62,6 +63,7 @@ def test_source_logs_requiring_parse_classifies_new_unchanged_and_append_only(
             (grown_path, [], {}, state),
         ],
     )
+    grown_initial_size = grown_path.stat().st_size
     with grown_path.open("a", encoding="utf-8") as handle:
         handle.write("{}\n")
 
@@ -74,7 +76,7 @@ def test_source_logs_requiring_parse_classifies_new_unchanged_and_append_only(
     assert set(by_path) == {new_path, grown_path}
     assert by_path[new_path].replace_existing is True
     assert by_path[grown_path].replace_existing is False
-    assert by_path[grown_path].start_byte == len("{}\n")
+    assert by_path[grown_path].start_byte == grown_initial_size
     assert by_path[grown_path].start_line == 1
     assert by_path[grown_path].initial_state == state
 
@@ -179,12 +181,18 @@ def test_upsert_source_file_metadata_records_latest_event_and_parser_state(
     assert row["parsed_until_line"] == 2
     assert row["parsed_until_byte"] == source_path.stat().st_size
     assert row["parsed_row_count"] == 2
-    assert row["source_device"] == source_path.stat().st_dev
-    assert row["source_inode"] == source_path.stat().st_ino
+    assert row["source_device"] == _sqlite_int64(source_path.stat().st_dev)
+    assert row["source_inode"] == _sqlite_int64(source_path.stat().st_ino)
     assert len(row["parsed_prefix_tail_hash"]) == 64
     assert row["source_generation"] == 1
     assert row["parser_adapter"] == PARSER_ADAPTER_VERSION
     assert json.loads(row["parser_state_json"])["session_id"] == "session"
+
+
+def test_sqlite_int64_normalizes_unsigned_filesystem_identifiers() -> None:
+    assert _sqlite_int64((1 << 63) - 1) == (1 << 63) - 1
+    assert _sqlite_int64(1 << 63) == -(1 << 63)
+    assert _sqlite_int64((1 << 64) - 1) == -1
 
 
 def test_upsert_source_file_metadata_uses_parser_state_when_no_events(

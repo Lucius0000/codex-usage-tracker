@@ -83,6 +83,7 @@ def test_refresh_usage_payload_returns_aggregate_refresh_metadata(
         "allowance_path": server_usage_refresh.DEFAULT_ALLOWANCE_PATH,
         "rate_card_path": server_usage_refresh.DEFAULT_RATE_CARD_PATH,
         "thresholds_path": server_usage_refresh.DEFAULT_THRESHOLDS_PATH,
+        "aggregate_only": False,
     }
     assert lock.entered == 1
     assert lock.exited == 1
@@ -94,6 +95,7 @@ def test_refresh_usage_payload_returns_aggregate_refresh_metadata(
         "db_path": db_path,
         "parser_diagnostics": {"duplicate_records": 1},
         "include_archived": True,
+        "aggregate_only": False,
     }
     assert isinstance(refresh_ms, float)
 
@@ -337,3 +339,28 @@ def test_usage_payload_adds_refresh_diagnostics(
     assert diagnostics["refresh_ms"] == 12.5
     assert diagnostics["limit"] == 25
     assert diagnostics["offset"] == 3
+
+
+def test_usage_payload_forces_aggregate_only_live_refresh(
+    tmp_path: Path,
+    monkeypatch: _MonkeyPatch,
+) -> None:
+    seen: dict[str, Any] = {}
+
+    def dashboard_payload(**_kwargs: Any) -> dict[str, object]:
+        return {"rows": []}
+
+    def refresh_usage_payload(**kwargs: Any) -> tuple[dict[str, object], float]:
+        seen.update(kwargs)
+        return {"aggregate_only": kwargs["aggregate_only"]}, 1.0
+
+    monkeypatch.setattr(server_usage_refresh, "dashboard_payload", dashboard_payload)
+    monkeypatch.setattr(server_usage_refresh, "refresh_usage_payload", refresh_usage_payload)
+    kwargs = _usage_kwargs(tmp_path)
+    kwargs["refresh_allowed"] = True
+    kwargs["aggregate_only_default"] = True
+
+    payload = server_usage_refresh.usage_payload("refresh=1", **kwargs)
+
+    assert seen["aggregate_only"] is True
+    assert payload["refresh_result"] == {"aggregate_only": True}

@@ -145,6 +145,67 @@ console.log(JSON.stringify({
     }
 
 
+def test_thread_attachment_uses_stable_session_identity_across_renames() -> None:
+    payload = _run_dashboard_data_script(
+        """
+const before = helpers.resolveThreadAttachment({
+  session_id: 'session-stable',
+  thread_name: 'Original title',
+});
+const after = helpers.resolveThreadAttachment({
+  session_id: 'session-stable',
+  thread_name: 'Renamed title',
+});
+console.log(JSON.stringify({
+  beforeKey: before.key,
+  afterKey: after.key,
+  beforeLabel: before.label,
+  afterLabel: after.label,
+}));
+"""
+    )
+
+    assert payload == {
+        "beforeKey": "session:session-stable",
+        "afterKey": "session:session-stable",
+        "beforeLabel": "Original title",
+        "afterLabel": "Renamed title",
+    }
+
+
+def test_turn_identity_groups_continuations_and_isolates_missing_turn_ids() -> None:
+    payload = _run_dashboard_data_script(
+        """
+const first = helpers.turnIdentity({
+  record_id: 'first',
+  session_id: 'session-stable',
+  thread_name: 'Original title',
+  turn_id: 'turn-a',
+  call_initiator: 'user',
+});
+const continuation = helpers.turnIdentity({
+  record_id: 'continuation',
+  session_id: 'session-stable',
+  thread_name: 'Renamed title',
+  turn_id: 'turn-a',
+  call_initiator: 'codex',
+});
+const missingA = helpers.turnIdentity({
+  record_id: 'legacy-a',
+  session_id: 'session-stable',
+});
+const missingB = helpers.turnIdentity({
+  record_id: 'legacy-b',
+  session_id: 'session-stable',
+});
+console.log(JSON.stringify({ first, continuation, missingA, missingB }));
+"""
+    )
+
+    assert payload["first"] == payload["continuation"]
+    assert payload["missingA"] != payload["missingB"]
+
+
 def test_call_adjacency_index_prefers_persisted_neighbors_when_loaded() -> None:
     payload = _run_dashboard_data_script(
         """

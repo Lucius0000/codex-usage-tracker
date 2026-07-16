@@ -158,6 +158,7 @@
   "caption.rows_loading_progress": "行を読み込み中: {loaded} / {total}",
   "caption.sort_direction": "{label} {direction}",
   "caption.threads": "{calls} でフィルタリングされた呼び出しからの {threads} スレッドを {sort} 順に並べて表示します。 {loaded}。スレッドをクリックしてその呼び出しを展開します。",
+  "caption.thread_turns": "Showing {threads} threads and {turns} turns from {calls} filtered calls, sorted by {sort}. {loaded}. Click a thread to expand its turns.",
   "context.api_http": "コンテキスト API は HTTP {status} を返しました。",
   "context.api_unavailable": "コンテキスト API はここでは使用できません。オンデマンドのコンテキスト読み込みのために codex-usage-tracker serve-dashboard --open を実行します。",
   "context.auto_loading": "ツール出力を含む選択したターンの証拠をロードします。",
@@ -214,6 +215,7 @@
   "dashboard.view.diagnostics": "診断",
   "dashboard.view.insights": "洞察",
   "dashboard.view.threads": "スレッド",
+  "dashboard.view.thread_turns": "Thread Turns",
   "date.custom": "カスタム",
   "date.invalid_range": "無効な日付範囲です",
   "date.range_between": "{prefix} {start} ～ {end}",
@@ -560,5 +562,14 @@
   "thread.spawned_threads": "{count} 個のスレッドが生成されました",
   "thread.subagent": "{count} サブエージェント",
   "thread.unknown": "不明なスレッド",
-  "thread.unmatched_subagent": "一致しないサブエージェント"
+  "thread.unmatched_subagent": "一致しないサブエージェント",
+  "caption.turns": "Showing {turns} turns from {calls} filtered calls, sorted by {sort}. {loaded}. Click a turn to expand its calls.",
+  "dashboard.view.turns": "Turns",
+  "state.no_turns": "No turns match the current filters.",
+  "table.turns": "turns",
+  "thread.legacy_call": "Legacy call (no turn ID)",
+  "thread.turn_call_count": "{count} calls",
+  "thread.turn_count": "{count} turns",
+  "thread.turn_expand_label": "{action} {thread} {turn} calls.",
+  "thread.turn_number": "Turn {number}"
 }
